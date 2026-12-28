@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'models/student.dart';
+import 'screens/profile_screen.dart';
 import 'theme/app_theme.dart';
 
 void main() {
@@ -17,10 +17,7 @@ class MyApp extends StatelessWidget {
       theme: lightTheme,
       darkTheme: darkTheme,
       themeMode: ThemeMode.light,
-      home: Scaffold(
-        appBar: AppBar(title: const Text('Campus ID')),
-        body: Center(child: Text(student.fullName)),
-      ),
+      home: const ProfileScreen(),
     );
   }
 }

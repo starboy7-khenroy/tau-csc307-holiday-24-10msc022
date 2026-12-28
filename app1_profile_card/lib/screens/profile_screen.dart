@@ -5,12 +5,27 @@ import '../widgets/contact_tile.dart';
 import '../widgets/id_card.dart';
 
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({
+    super.key,
+    required this.isDark,
+    required this.onThemeChanged,
+  });
+
+  final bool isDark;
+  final ValueChanged<bool> onThemeChanged;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Campus ID')),
+      appBar: AppBar(
+        title: const Text('Campus ID'),
+        actions: [
+          const Text('Dark mode'),
+          const SizedBox(width: 8),
+          Switch(value: isDark, onChanged: onThemeChanged),
+          const SizedBox(width: 16),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Center(

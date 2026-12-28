@@ -7,17 +7,28 @@ void main() {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  bool isDark = false;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Campus ID',
+      debugShowCheckedModeBanner: false,
       theme: lightTheme,
       darkTheme: darkTheme,
-      themeMode: ThemeMode.light,
-      home: const ProfileScreen(),
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      home: ProfileScreen(
+        isDark: isDark,
+        onThemeChanged: (value) => setState(() => isDark = value),
+      ),
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/student.dart';
+import '../widgets/contact_tile.dart';
 import '../widgets/id_card.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -20,6 +21,23 @@ class ProfileScreen extends StatelessWidget {
                 const IdCard(),
                 const SizedBox(height: 16),
                 Text(student.bio, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                const Divider(),
+                ContactTile(
+                  icon: Icons.email_outlined,
+                  label: 'Email',
+                  value: student.email,
+                ),
+                ContactTile(
+                  icon: Icons.phone_outlined,
+                  label: 'Phone',
+                  value: student.phone,
+                ),
+                ContactTile(
+                  icon: Icons.code,
+                  label: 'GitHub',
+                  value: student.github,
+                ),
               ],
             ),
           ),

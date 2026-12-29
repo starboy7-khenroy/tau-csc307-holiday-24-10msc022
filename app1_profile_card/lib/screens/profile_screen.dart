@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/student.dart';
 import '../widgets/contact_tile.dart';
-import '../widgets/id_card.dart';
+import '../widgets/id_section.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
@@ -36,7 +36,7 @@ class ProfileScreen extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 500),
             child: Column(
               children: [
-                const IdCard(),
+                const IdSection(),
                 const SizedBox(height: 16),
                 Text(student.bio, textAlign: TextAlign.center),
                 const SizedBox(height: 16),

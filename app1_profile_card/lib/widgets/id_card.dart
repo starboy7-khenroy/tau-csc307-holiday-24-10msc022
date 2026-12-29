@@ -1,13 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/student.dart';
+import '../theme/app_theme.dart';
 
 class IdCard extends StatelessWidget {
   const IdCard({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
     final initials = student.fullName
         .split(' ')
         .take(2)
@@ -15,27 +16,72 @@ class IdCard extends StatelessWidget {
         .join();
 
     return Card.outlined(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          children: [
-            CircleAvatar(
-              radius: 48,
-              child: Text(initials, style: text.headlineMedium),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      color: theme.colorScheme.surfaceContainerLowest,
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            color: cobalt,
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                Text(
+                  'Thomas Adewumi University',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                CircleAvatar(
+                  radius: 48,
+                  backgroundColor: lime,
+                  foregroundColor: charcoal,
+                  child: Text(initials, style: const TextStyle(fontSize: 32)),
+                ),
+              ],
             ),
-            const SizedBox(height: 16),
-            Text(
-              student.fullName,
-              style: text.headlineSmall,
-              textAlign: TextAlign.center,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              children: [
+                Text(
+                  student.fullName,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                _detail('Matric No.', student.matricNumber),
+                _detail('Department', student.department),
+                _detail('Level', student.level),
+              ],
             ),
-            const SizedBox(height: 8),
-            Text(student.matricNumber, style: text.titleMedium),
-            const SizedBox(height: 8),
-            Text(student.department),
-            Text(student.level),
-          ],
-        ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _detail(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        children: [
+          Text(label),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
       ),
     );
   }

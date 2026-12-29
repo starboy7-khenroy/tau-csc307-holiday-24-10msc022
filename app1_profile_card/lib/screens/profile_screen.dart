@@ -20,9 +20,12 @@ class ProfileScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Campus ID'),
         actions: [
-          const Text('Dark mode'),
+          const Icon(Icons.dark_mode_outlined),
           const SizedBox(width: 8),
-          Switch(value: isDark, onChanged: onThemeChanged),
+          Tooltip(
+            message: 'Dark mode',
+            child: Switch(value: isDark, onChanged: onThemeChanged),
+          ),
           const SizedBox(width: 16),
         ],
       ),
@@ -37,21 +40,28 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(student.bio, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
-                const Divider(),
-                ContactTile(
-                  icon: Icons.email_outlined,
-                  label: 'Email',
-                  value: student.email,
-                ),
-                ContactTile(
-                  icon: Icons.phone_outlined,
-                  label: 'Phone',
-                  value: student.phone,
-                ),
-                ContactTile(
-                  icon: Icons.code,
-                  label: 'GitHub',
-                  value: student.github,
+                Card.outlined(
+                  margin: EdgeInsets.zero,
+                  color: Theme.of(context).colorScheme.surfaceContainerLowest,
+                  child: Column(
+                    children: [
+                      ContactTile(
+                        icon: Icons.email_outlined,
+                        label: 'Email',
+                        value: student.email,
+                      ),
+                      ContactTile(
+                        icon: Icons.phone_outlined,
+                        label: 'Phone',
+                        value: student.phone,
+                      ),
+                      ContactTile(
+                        icon: Icons.code,
+                        label: 'GitHub',
+                        value: student.github,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

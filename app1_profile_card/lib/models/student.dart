@@ -25,9 +25,7 @@ const student = Student(
   matricNumber: '24/10MSC022',
   department: 'Computer Science',
   level: '300 Level',
-  bio:
-      '300 level Computer Science student at Thomas Adewumi University. '
-      'Learning to build mobile apps with Flutter.',
+  bio: 'Learning to build mobile apps with Flutter.',
   email: 'oyawoye.henry@st.tau.edu.ng',
   phone: '07026836112',
   github: 'starboy7-khenroy',

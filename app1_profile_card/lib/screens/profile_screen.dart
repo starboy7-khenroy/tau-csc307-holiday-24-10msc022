@@ -40,6 +40,14 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(student.bio, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Contact',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(height: 8),
                 Card.outlined(
                   margin: EdgeInsets.zero,
                   color: Theme.of(context).colorScheme.surfaceContainerLowest,

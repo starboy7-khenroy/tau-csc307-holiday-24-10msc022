@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'converter_tab.dart';
+
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -19,7 +21,7 @@ class HomeScreen extends StatelessWidget {
         ),
         body: const TabBarView(
           children: [
-            Center(child: Text('Converter goes here')),
+            ConverterTab(),
             Center(child: Text('CGPA calculator goes here')),
           ],
         ),

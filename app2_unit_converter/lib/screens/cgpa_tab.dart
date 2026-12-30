@@ -1,0 +1,200 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../logic/gpa.dart';
+import '../models/course.dart';
+import '../theme/app_theme.dart';
+
+class CgpaTab extends StatefulWidget {
+  const CgpaTab({super.key});
+
+  @override
+  State<CgpaTab> createState() => _CgpaTabState();
+}
+
+class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
+  final formKey = GlobalKey<FormState>();
+  final codeInput = TextEditingController();
+  final unitsInput = TextEditingController();
+  final List<Course> courses = [];
+  String grade = 'A';
+
+  // Keeps your courses when you switch tabs.
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  void dispose() {
+    codeInput.dispose();
+    unitsInput.dispose();
+    super.dispose();
+  }
+
+  String? validateCode(String? text) {
+    if (text == null || text.trim().isEmpty) return 'Enter a course code';
+    return null;
+  }
+
+  String? validateUnits(String? text) {
+    if (text == null || text.trim().isEmpty) return 'Enter the units';
+    final units = int.tryParse(text.trim());
+    if (units == null) return 'Use a whole number';
+    if (units <= 0) return 'Units must be more than 0';
+    return null;
+  }
+
+  void addCourse() {
+    if (!formKey.currentState!.validate()) return;
+    setState(() {
+      courses.add(
+        Course(
+          code: codeInput.text.trim(),
+          units: int.parse(unitsInput.text.trim()),
+          grade: grade,
+        ),
+      );
+    });
+    formKey.currentState!.reset();
+    codeInput.clear();
+    unitsInput.clear();
+  }
+
+  void removeCourse(int index) {
+    final removed = courses[index];
+    setState(() => courses.removeAt(index));
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${removed.code} removed'),
+          persist: false,
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => setState(() {
+              courses.insert(index.clamp(0, courses.length), removed);
+            }),
+          ),
+        ),
+      );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    final totalUnits = courses.fold(0, (sum, course) => sum + course.units);
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(16),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                decoration: BoxDecoration(
+                  color: cobalt,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    Text(
+                      courses.isEmpty
+                          ? '–'
+                          : calculateGpa(courses).toStringAsFixed(2),
+                      style: const TextStyle(color: Colors.white, fontSize: 40),
+                    ),
+                    Text(
+                      'CGPA · $totalUnits units',
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              Form(
+                key: formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    TextFormField(
+                      controller: codeInput,
+                      validator: validateCode,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(
+                        labelText: 'Course code',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: unitsInput,
+                      validator: validateUnits,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: 'Credit units',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    InputDecorator(
+                      decoration: const InputDecoration(
+                        labelText: 'Grade',
+                        border: OutlineInputBorder(),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: grade,
+                          isDense: true,
+                          isExpanded: true,
+                          items: [
+                            for (final letter in gradePoints.keys)
+                              DropdownMenuItem(
+                                value: letter,
+                                child: Text(letter),
+                              ),
+                          ],
+                          onChanged: (letter) =>
+                              setState(() => grade = letter!),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: addCourse,
+                      style: FilledButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                      ),
+                      child: const Text('Add Course'),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (courses.isEmpty)
+                const Text(
+                  'No courses yet. Fill the form and tap Add Course.',
+                  textAlign: TextAlign.center,
+                ),
+              for (var i = 0; i < courses.length; i++)
+                Card.outlined(
+                  child: ListTile(
+                    title: Text(courses[i].code),
+                    subtitle: Text(
+                      'Units: ${courses[i].units} · Grade: ${courses[i].grade}',
+                    ),
+                    trailing: IconButton(
+                      tooltip: 'Remove course',
+                      icon: const Icon(Icons.delete_outline),
+                      color: Theme.of(context).colorScheme.error,
+                      onPressed: () => removeCourse(i),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

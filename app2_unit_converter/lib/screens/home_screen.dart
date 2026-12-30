@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'cgpa_tab.dart';
 import 'converter_tab.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -19,12 +20,7 @@ class HomeScreen extends StatelessWidget {
             ],
           ),
         ),
-        body: const TabBarView(
-          children: [
-            ConverterTab(),
-            Center(child: Text('CGPA calculator goes here')),
-          ],
-        ),
+        body: const TabBarView(children: [ConverterTab(), CgpaTab()]),
       ),
     );
   }

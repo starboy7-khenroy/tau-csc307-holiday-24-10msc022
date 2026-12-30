@@ -81,6 +81,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
   Widget build(BuildContext context) {
     super.build(context);
     final totalUnits = courses.fold(0, (sum, course) => sum + course.units);
+    final cgpa = calculateGpa(courses);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -99,15 +100,34 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                 child: Column(
                   children: [
                     Text(
-                      courses.isEmpty
-                          ? '–'
-                          : calculateGpa(courses).toStringAsFixed(2),
+                      courses.isEmpty ? '–' : cgpa.toStringAsFixed(2),
                       style: const TextStyle(color: Colors.white, fontSize: 40),
                     ),
                     Text(
                       'CGPA · $totalUnits units',
                       style: const TextStyle(color: Colors.white),
                     ),
+                    if (courses.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: lime,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          classOfDegree(cgpa),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: charcoal,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

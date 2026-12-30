@@ -34,6 +34,10 @@ class IdCard extends StatelessWidget {
                     color: Colors.white,
                   ),
                 ),
+                const Text(
+                  'Student ID Card',
+                  style: TextStyle(color: Colors.white),
+                ),
                 const SizedBox(height: 16),
                 CircleAvatar(
                   radius: 48,

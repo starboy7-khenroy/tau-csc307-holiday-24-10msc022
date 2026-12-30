@@ -26,3 +26,20 @@ String classOfDegree(double cgpa) {
   if (shown >= 1.0) return 'Pass';
   return 'Fail';
 }
+
+// The average GPA needed in the units left to reach the target.
+double requiredGpa({
+  required List<Course> courses,
+  required double target,
+  required int unitsLeft,
+}) {
+  var unitsDone = 0;
+  var pointsDone = 0;
+
+  for (final course in courses) {
+    unitsDone += course.units;
+    pointsDone += course.units * gradePoints[course.grade]!;
+  }
+
+  return (target * (unitsDone + unitsLeft) - pointsDone) / unitsLeft;
+}

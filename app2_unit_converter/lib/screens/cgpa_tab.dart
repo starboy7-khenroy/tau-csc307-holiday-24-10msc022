@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../logic/gpa.dart';
 import '../models/course.dart';
 import '../theme/app_theme.dart';
+import '../widgets/target_card.dart';
 
 class CgpaTab extends StatefulWidget {
   const CgpaTab({super.key});
@@ -17,6 +18,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
   final unitsInput = TextEditingController();
   final List<Course> courses = [];
   String grade = 'A';
+  int? editing; // The position of the course being edited.
 
   // Keeps your courses when you switch tabs.
   @override
@@ -42,25 +44,60 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
     return null;
   }
 
-  void addCourse() {
-    if (!formKey.currentState!.validate()) return;
-    setState(() {
-      courses.add(
-        Course(
-          code: codeInput.text.trim(),
-          units: int.parse(unitsInput.text.trim()),
-          grade: grade,
-        ),
-      );
-    });
+  void clearForm() {
     formKey.currentState!.reset();
     codeInput.clear();
     unitsInput.clear();
   }
 
+  void saveCourse() {
+    if (!formKey.currentState!.validate()) return;
+    final course = Course(
+      code: codeInput.text.trim(),
+      units: int.parse(unitsInput.text.trim()),
+      grade: grade,
+    );
+    setState(() {
+      if (editing == null) {
+        courses.add(course);
+      } else {
+        courses[editing!] = course;
+        editing = null;
+      }
+    });
+    clearForm();
+  }
+
+  // Puts a course back into the form.
+  void startEdit(int index) {
+    final course = courses[index];
+    clearForm();
+    setState(() {
+      editing = index;
+      codeInput.text = course.code;
+      unitsInput.text = '${course.units}';
+      grade = course.grade;
+    });
+    Scrollable.ensureVisible(
+      formKey.currentContext!,
+      duration: Duration(
+        milliseconds: MediaQuery.disableAnimationsOf(context) ? 0 : 250,
+      ),
+    );
+  }
+
+  void cancelEdit() {
+    setState(() => editing = null);
+    clearForm();
+  }
+
   void removeCourse(int index) {
     final removed = courses[index];
-    setState(() => courses.removeAt(index));
+    if (editing == index) cancelEdit();
+    setState(() {
+      courses.removeAt(index);
+      if (editing != null && index < editing!) editing = editing! - 1;
+    });
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -70,7 +107,9 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
           action: SnackBarAction(
             label: 'Undo',
             onPressed: () => setState(() {
-              courses.insert(index.clamp(0, courses.length), removed);
+              final place = index.clamp(0, courses.length);
+              courses.insert(place, removed);
+              if (editing != null && place <= editing!) editing = editing! + 1;
             }),
           ),
         ),
@@ -134,7 +173,9 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
 
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
+      clipBehavior: Clip.antiAlias,
       child: ListTile(
+        onTap: () => startEdit(index),
         leading: CircleAvatar(
           backgroundColor: lime,
           foregroundColor: charcoal,
@@ -200,6 +241,8 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                         const SizedBox(width: 12),
                         Expanded(
                           child: DropdownButtonFormField<String>(
+                            // A new key shows the grade of the tapped course.
+                            key: ValueKey(editing),
                             initialValue: grade,
                             isExpanded: true,
                             decoration: const InputDecoration(
@@ -220,12 +263,25 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: addCourse,
+                      onPressed: saveCourse,
                       style: FilledButton.styleFrom(
                         minimumSize: const Size.fromHeight(48),
                       ),
-                      child: const Text('Add Course'),
+                      child: Text(
+                        editing == null ? 'Add Course' : 'Save Changes',
+                      ),
                     ),
+                    if (editing != null)
+                      TextButton(
+                        onPressed: cancelEdit,
+                        style: TextButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48),
+                          foregroundColor: Theme.of(context)
+                              .colorScheme
+                              .onSurface,
+                        ),
+                        child: const Text('Cancel Edit'),
+                      ),
                   ],
                 ),
               ),
@@ -234,12 +290,16 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                 const Text('No courses yet.', textAlign: TextAlign.center)
               else ...[
                 Text(
-                  'Your courses (${courses.length})',
+                  'Your courses (${courses.length}) · tap one to edit',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 8),
               ],
               for (var i = 0; i < courses.length; i++) courseCard(i),
+              if (courses.isNotEmpty) ...[
+                const SizedBox(height: 16),
+                TargetCard(courses: courses),
+              ],
             ],
           ),
         ),

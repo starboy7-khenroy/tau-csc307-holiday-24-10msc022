@@ -97,7 +97,10 @@ class _ConverterTabState extends State<ConverterTab>
               ),
               const SizedBox(height: 16),
               Container(
-                color: cobalt,
+                decoration: BoxDecoration(
+                  color: cobalt,
+                  borderRadius: BorderRadius.circular(12),
+                ),
                 padding: const EdgeInsets.all(24),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,

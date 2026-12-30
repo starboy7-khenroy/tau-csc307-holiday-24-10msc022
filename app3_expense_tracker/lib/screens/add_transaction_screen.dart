@@ -30,7 +30,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   }
 
   String? validateAmount(String? text) {
-    final value = double.tryParse(text?.trim() ?? '');
+    if (text == null || text.trim().isEmpty) return 'Enter an amount';
+    final value = double.tryParse(text.trim());
     if (value == null) return 'Use numbers only, without commas';
     if (!(value > 0 && value <= 1000000000)) {
       return 'Enter above 0, up to 1000000000';

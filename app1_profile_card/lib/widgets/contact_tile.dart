@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
+
 class ContactTile extends StatelessWidget {
   const ContactTile({
     super.key,
@@ -22,12 +24,10 @@ class ContactTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
     return ListTile(
       leading: CircleAvatar(
-        backgroundColor: colors.primaryContainer,
-        foregroundColor: colors.onPrimaryContainer,
+        backgroundColor: lime,
+        foregroundColor: charcoal,
         child: Icon(icon),
       ),
       title: Text(label),

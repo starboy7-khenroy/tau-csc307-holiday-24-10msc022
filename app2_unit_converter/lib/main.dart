@@ -16,6 +16,8 @@ class MyApp extends StatelessWidget {
       title: 'Campus Calc',
       debugShowCheckedModeBanner: false,
       theme: lightTheme,
+      darkTheme: darkTheme,
+      themeMode: ThemeMode.dark,
       home: const HomeScreen(),
     );
   }

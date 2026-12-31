@@ -13,6 +13,16 @@ class BalanceSummary extends StatelessWidget {
   final double income;
   final double expenses;
 
+  // Null means there is nothing to warn about.
+  String? get warning {
+    final balance = income - expenses;
+    if (balance < 0) return 'You have spent more than you received.';
+    if (income > 0 && balance < income * 0.2) {
+      return 'Low money: less than 20% of your income is left.';
+    }
+    return null;
+  }
+
   Widget _amount(String label, double value, double size) {
     return Column(
       children: [
@@ -30,6 +40,8 @@ class BalanceSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final message = warning;
+
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -47,6 +59,24 @@ class BalanceSummary extends StatelessWidget {
               Expanded(child: _amount('Expenses', expenses, 20)),
             ],
           ),
+          if (message != null) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: lime,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: charcoal,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

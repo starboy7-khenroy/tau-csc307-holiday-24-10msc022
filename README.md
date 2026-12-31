@@ -27,3 +27,11 @@ A holiday expense and budget tracker in naira. It shows income, expenses and bal
 | Home | Transactions | Add Transaction |
 |---|---|---|
 | <img src="app3_expense_tracker/screenshots/home.jpeg" width="220"> | <img src="app3_expense_tracker/screenshots/list.jpeg" width="220"> | <img src="app3_expense_tracker/screenshots/add.jpeg" width="220"> |
+
+## App 4: Campus Notes
+
+An offline notes and task manager. Notes can be added, edited, deleted with Undo, pinned, marked done and searched, and they stay after the app is closed. Extras: course colour tags, deadlines with optional time, and All/Open/Done filters.
+
+| Home | Edit Note | Done |
+|---|---|---|
+| <img src="app4_notes_app/screenshots/home.jpeg" width="220"> | <img src="app4_notes_app/screenshots/editor.jpeg" width="220"> | <img src="app4_notes_app/screenshots/done.jpeg" width="220"> |

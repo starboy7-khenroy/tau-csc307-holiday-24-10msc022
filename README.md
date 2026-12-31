@@ -19,3 +19,11 @@ A unit converter (temperature, length, weight) and CGPA calculator. Courses can 
 | Converter | CGPA | Target CGPA |
 |---|---|---|
 | <img src="app2_unit_converter/screenshots/converter.jpeg" width="220"> | <img src="app2_unit_converter/screenshots/cgpa.jpeg" width="220"> | <img src="app2_unit_converter/screenshots/target.jpeg" width="220"> |
+
+## App 3: Campus Wallet
+
+A holiday expense and budget tracker in naira. It shows income, expenses and balance, adds transactions on a separate screen with a date picker, filters by type or category, and supports swipe to delete with Undo. Extras: a low money warning, spending bars by category and saved records.
+
+| Home | Transactions | Add Transaction |
+|---|---|---|
+| <img src="app3_expense_tracker/screenshots/home.jpeg" width="220"> | <img src="app3_expense_tracker/screenshots/list.jpeg" width="220"> | <img src="app3_expense_tracker/screenshots/add.jpeg" width="220"> |

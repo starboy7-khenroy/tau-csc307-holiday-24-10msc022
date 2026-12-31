@@ -233,7 +233,7 @@ class _CgpaTabState extends State<CgpaTab> with AutomaticKeepAliveClientMixin {
                             validator: validateUnits,
                             keyboardType: TextInputType.number,
                             decoration: const InputDecoration(
-                              labelText: 'Credit units',
+                              labelText: 'Units',
                               errorMaxLines: 2,
                             ),
                           ),

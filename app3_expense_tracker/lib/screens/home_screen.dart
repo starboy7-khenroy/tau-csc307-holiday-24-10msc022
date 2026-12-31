@@ -124,6 +124,8 @@ class _HomeScreenState extends State<HomeScreen> {
           'All',
           'Income',
           'Expense',
+          'Allowance',
+          'Gift',
           'Food',
           'Transport',
           'Data',

@@ -17,6 +17,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   String category = 'Food';
   DateTime date = DateTime.now();
 
+  List<String> get categories => isExpense
+      ? ['Food', 'Transport', 'Data', 'Other']
+      : ['Allowance', 'Gift', 'Other'];
+
   @override
   void dispose() {
     titleInput.dispose();
@@ -86,8 +90,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       ButtonSegment(value: false, label: Text('Income')),
                     ],
                     selected: {isExpense},
-                    onSelectionChanged: (picked) =>
-                        setState(() => isExpense = picked.first),
+                    onSelectionChanged: (picked) => setState(() {
+                      isExpense = picked.first;
+                      category = categories.first;
+                    }),
                   ),
                   const SizedBox(height: 16),
                   TextFormField(
@@ -109,10 +115,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   ),
                   const SizedBox(height: 16),
                   DropdownButtonFormField<String>(
+                    // A new key refreshes the list when the type changes.
+                    key: ValueKey(isExpense),
                     initialValue: category,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: [
-                      for (final name in ['Food', 'Transport', 'Data', 'Other'])
+                      for (final name in categories)
                         DropdownMenuItem(value: name, child: Text(name)),
                     ],
                     onChanged: (name) => setState(() => category = name!),

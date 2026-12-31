@@ -72,21 +72,36 @@ class IdCard extends StatelessWidget {
   }
 
   Widget _detail(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          Text(label),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Text(
-              value,
-              textAlign: TextAlign.end,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-            ),
+    return Builder(
+      builder: (context) {
+        final bigText = MediaQuery.textScalerOf(context).scale(10) > 13;
+        final name = Text(label);
+        final answer = Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        );
+
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: SizedBox(
+            width: double.infinity,
+            // Big text: value under the label. Normal text: side by side.
+            child: bigText
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [name, answer],
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      name,
+                      const SizedBox(width: 16),
+                      Flexible(child: answer),
+                    ],
+                  ),
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

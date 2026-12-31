@@ -35,6 +35,23 @@ class NoteCard extends StatelessWidget {
         ? null
         : dueLabel(due, isDone: note.isDone, hasTime: note.hasTime);
     final isLate = label != null && label.startsWith('Overdue');
+    final bigText = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final buttons = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          tooltip: note.isPinned ? 'Unpin note' : 'Pin note',
+          icon: Icon(note.isPinned ? Icons.push_pin : Icons.push_pin_outlined),
+          onPressed: onPin,
+        ),
+        IconButton(
+          tooltip: 'Delete note',
+          icon: const Icon(Icons.delete_outline),
+          color: Theme.of(context).colorScheme.error,
+          onPressed: onDelete,
+        ),
+      ],
+    );
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -50,7 +67,7 @@ class NoteCard extends StatelessWidget {
             ),
             title: Text(
               note.title,
-              maxLines: 2,
+              maxLines: bigText ? 3 : 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 decoration: note.isDone ? TextDecoration.lineThrough : null,
@@ -77,26 +94,11 @@ class NoteCard extends StatelessWidget {
                     ),
                   ),
                 Text(edited),
+                // Big text: the buttons move below, so words get more room.
+                if (bigText) buttons,
               ],
             ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton(
-                  tooltip: note.isPinned ? 'Unpin note' : 'Pin note',
-                  icon: Icon(
-                    note.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
-                  ),
-                  onPressed: onPin,
-                ),
-                IconButton(
-                  tooltip: 'Delete note',
-                  icon: const Icon(Icons.delete_outline),
-                  color: Theme.of(context).colorScheme.error,
-                  onPressed: onDelete,
-                ),
-              ],
-            ),
+            trailing: bigText ? null : buttons,
           ),
           if (note.course.isNotEmpty)
             Positioned(

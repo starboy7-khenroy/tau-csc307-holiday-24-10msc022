@@ -182,7 +182,7 @@ class _EditorScreenState extends State<EditorScreen> {
                       maxLength: 12,
                       textCapitalization: TextCapitalization.characters,
                       decoration: const InputDecoration(
-                        labelText: 'Course code (optional)',
+                        labelText: 'Course code',
                       ),
                       onChanged: (_) => setState(() {}),
                     ),

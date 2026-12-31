@@ -15,6 +15,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final List<Note> notes = [];
   final searchInput = TextEditingController();
+  String filter = 'All';
   bool isLoading = true;
   bool canSave = true;
 
@@ -63,24 +64,17 @@ class _HomeScreenState extends State<HomeScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  // Search results, with pinned notes first and then the newest.
+  // Filter and search, with pinned notes first and then the newest.
   List<Note> get shown {
     final query = searchInput.text.trim().toLowerCase();
-    final list = notes
-        .where(
-          (note) =>
-              note.title.toLowerCase().contains(query) ||
-              note.body.toLowerCase().contains(query) ||
-              note.course
-                  .toLowerCase()
-                  .replaceAll(' ', '')
-                  .contains(query.replaceAll(' ', '')) ||
-              note.course
-                  .toLowerCase()
-                  .replaceAll(' ', '')
-                  .contains(query.replaceAll(' ', '')),
-        )
-        .toList();
+    final code = query.replaceAll(' ', '');
+    final list = notes.where((note) {
+      if (filter == 'Open' && note.isDone) return false;
+      if (filter == 'Done' && !note.isDone) return false;
+      return note.title.toLowerCase().contains(query) ||
+          note.body.toLowerCase().contains(query) ||
+          note.course.toLowerCase().replaceAll(' ', '').contains(code);
+    }).toList();
     list.sort((a, b) {
       if (a.isPinned != b.isPinned) return a.isPinned ? -1 : 1;
       return b.updatedAt.compareTo(a.updatedAt);
@@ -129,21 +123,38 @@ class _HomeScreenState extends State<HomeScreen> {
       );
   }
 
-  Widget searchBox() {
-    return TextField(
-      controller: searchInput,
-      onChanged: (_) => setState(() {}),
-      decoration: InputDecoration(
-        labelText: 'Search notes',
-        prefixIcon: const Icon(Icons.search),
-        suffixIcon: searchInput.text.isEmpty
-            ? null
-            : IconButton(
-                tooltip: 'Clear search',
-                icon: const Icon(Icons.close),
-                onPressed: () => setState(searchInput.clear),
-              ),
-      ),
+  Widget controls() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: searchInput,
+          onChanged: (_) => setState(() {}),
+          decoration: InputDecoration(
+            labelText: 'Search notes',
+            prefixIcon: const Icon(Icons.search),
+            suffixIcon: searchInput.text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: 'Clear search',
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(searchInput.clear),
+                  ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SegmentedButton<String>(
+          showSelectedIcon: false,
+          segments: const [
+            ButtonSegment(value: 'All', label: Text('All')),
+            ButtonSegment(value: 'Open', label: Text('Open')),
+            ButtonSegment(value: 'Done', label: Text('Done')),
+          ],
+          selected: {filter},
+          onSelectionChanged: (picked) => setState(() => filter = picked.first),
+        ),
+        const SizedBox(height: 16),
+      ],
     );
   }
 
@@ -160,20 +171,15 @@ class _HomeScreenState extends State<HomeScreen> {
                 constraints: const BoxConstraints(maxWidth: 500),
                 child: ListView.builder(
                   padding: const EdgeInsets.all(16),
-                  // Row 0 is the search box. The rest are notes.
+                  // Row 0 is the search and filter. The rest are notes.
                   itemCount: list.isEmpty ? 2 : list.length + 1,
                   itemBuilder: (context, index) {
-                    if (index == 0) {
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 16),
-                        child: searchBox(),
-                      );
-                    }
+                    if (index == 0) return controls();
                     if (list.isEmpty) {
                       return Text(
                         notes.isEmpty
                             ? 'No notes yet. Tap Add Note.'
-                            : 'No notes match your search.',
+                            : 'No notes match.',
                         textAlign: TextAlign.center,
                       );
                     }

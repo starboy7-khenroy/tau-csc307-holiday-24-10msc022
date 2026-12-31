@@ -5,6 +5,7 @@ import '../logic/storage.dart';
 import '../models/transaction.dart';
 import '../theme/app_theme.dart';
 import '../widgets/balance_summary.dart';
+import '../widgets/category_bars.dart';
 import 'add_transaction_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -189,6 +190,8 @@ class _HomeScreenState extends State<HomeScreen> {
                             income: total(isExpense: false),
                             expenses: total(isExpense: true),
                           ),
+                          const SizedBox(height: 16),
+                          CategoryBars(transactions: transactions),
                           const SizedBox(height: 16),
                           filterPicker(),
                           const SizedBox(height: 16),

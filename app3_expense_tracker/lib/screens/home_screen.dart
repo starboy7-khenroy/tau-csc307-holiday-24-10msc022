@@ -141,6 +141,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final sign = item.isExpense ? '-' : '+';
     final day = item.date;
     final error = Theme.of(context).colorScheme.error;
+    final bigText = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final details = Text(
+      '${item.category}, ${day.day}/${day.month}/${day.year}',
+    );
+    final amount = Text(
+      '$sign${naira(item.amount)}',
+      style: TextStyle(fontSize: 16, color: item.isExpense ? error : lime),
+    );
 
     return Dismissible(
       key: ObjectKey(item),
@@ -154,16 +162,14 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Card(
         child: ListTile(
           title: Text(item.title),
-          subtitle: Text(
-            '${item.category}, ${day.day}/${day.month}/${day.year}',
-          ),
-          trailing: Text(
-            '$sign${naira(item.amount)}',
-            style: TextStyle(
-              fontSize: 16,
-              color: item.isExpense ? error : lime,
-            ),
-          ),
+          // Big text: the amount moves below, so words get the full width.
+          subtitle: bigText
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [details, amount],
+                )
+              : details,
+          trailing: bigText ? null : amount,
         ),
       ),
     );

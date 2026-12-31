@@ -15,15 +15,18 @@ class EditorScreen extends StatefulWidget {
 class _EditorScreenState extends State<EditorScreen> {
   final formKey = GlobalKey<FormState>();
   late final titleInput = TextEditingController(text: widget.note?.title);
+  late final courseInput = TextEditingController(text: widget.note?.course);
   late final bodyInput = TextEditingController(text: widget.note?.body);
 
   bool get hasChanges =>
       titleInput.text != (widget.note?.title ?? '') ||
+      courseInput.text != (widget.note?.course ?? '') ||
       bodyInput.text != (widget.note?.body ?? '');
 
   @override
   void dispose() {
     titleInput.dispose();
+    courseInput.dispose();
     bodyInput.dispose();
     super.dispose();
   }
@@ -38,7 +41,7 @@ class _EditorScreenState extends State<EditorScreen> {
         title: titleInput.text.trim(),
         body: bodyInput.text.trim(),
         updatedAt: DateTime.now(),
-        course: widget.note?.course ?? '',
+        course: courseInput.text.trim().toUpperCase(),
         due: widget.note?.due,
         isDone: widget.note?.isDone ?? false,
         isPinned: widget.note?.isPinned ?? false,
@@ -96,6 +99,16 @@ class _EditorScreenState extends State<EditorScreen> {
                       validator: (text) => text == null || text.trim().isEmpty
                           ? 'Enter a title'
                           : null,
+                      onChanged: (_) => setState(() {}),
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: courseInput,
+                      maxLength: 12,
+                      textCapitalization: TextCapitalization.characters,
+                      decoration: const InputDecoration(
+                        labelText: 'Course code (optional)',
+                      ),
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 16),

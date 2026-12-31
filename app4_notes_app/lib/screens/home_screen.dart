@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../logic/storage.dart';
 import '../models/note.dart';
+import '../widgets/note_card.dart';
 import 'editor_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -120,57 +121,20 @@ class _HomeScreenState extends State<HomeScreen> {
       );
   }
 
-  String time(DateTime value) {
-    final minute = value.minute.toString().padLeft(2, '0');
-    return '${value.day}/${value.month}/${value.year}, ${value.hour}:$minute';
-  }
-
-  Widget noteCard(Note note) {
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-        onTap: () => openEditor(note),
-        leading: Checkbox(
-          value: note.isDone,
-          semanticLabel: 'Done',
-          onChanged: (value) => replace(note, note.copyWith(isDone: value)),
-        ),
-        title: Text(
-          note.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            decoration: note.isDone ? TextDecoration.lineThrough : null,
-          ),
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (note.body.isNotEmpty)
-              Text(note.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-            Text(time(note.updatedAt)),
-          ],
-        ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              tooltip: note.isPinned ? 'Unpin note' : 'Pin note',
-              icon: Icon(
-                note.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+  Widget searchBox() {
+    return TextField(
+      controller: searchInput,
+      onChanged: (_) => setState(() {}),
+      decoration: InputDecoration(
+        labelText: 'Search notes',
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: searchInput.text.isEmpty
+            ? null
+            : IconButton(
+                tooltip: 'Clear search',
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(searchInput.clear),
               ),
-              onPressed: () =>
-                  replace(note, note.copyWith(isPinned: !note.isPinned)),
-            ),
-            IconButton(
-              tooltip: 'Delete note',
-              icon: const Icon(Icons.delete_outline),
-              color: Theme.of(context).colorScheme.error,
-              onPressed: () => delete(note),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -194,22 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     if (index == 0) {
                       return Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: TextField(
-                          controller: searchInput,
-                          onChanged: (_) => setState(() {}),
-                          decoration: InputDecoration(
-                            labelText: 'Search notes',
-                            prefixIcon: const Icon(Icons.search),
-                            suffixIcon: searchInput.text.isEmpty
-                                ? null
-                                : IconButton(
-                                    tooltip: 'Clear search',
-                                    icon: const Icon(Icons.close),
-                                    onPressed: () =>
-                                        setState(searchInput.clear),
-                                  ),
-                          ),
-                        ),
+                        child: searchBox(),
                       );
                     }
                     if (list.isEmpty) {
@@ -220,7 +169,19 @@ class _HomeScreenState extends State<HomeScreen> {
                         textAlign: TextAlign.center,
                       );
                     }
-                    return noteCard(list[index - 1]);
+                    final note = list[index - 1];
+                    return NoteCard(
+                      key: ObjectKey(note),
+                      note: note,
+                      onTap: () => openEditor(note),
+                      onDone: (value) =>
+                          replace(note, note.copyWith(isDone: value)),
+                      onPin: () => replace(
+                        note,
+                        note.copyWith(isPinned: !note.isPinned),
+                      ),
+                      onDelete: () => delete(note),
+                    );
                   },
                 ),
               ),

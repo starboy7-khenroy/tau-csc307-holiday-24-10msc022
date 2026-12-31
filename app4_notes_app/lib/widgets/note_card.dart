@@ -1,0 +1,96 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../logic/courses.dart';
+import '../models/note.dart';
+
+class NoteCard extends StatelessWidget {
+  const NoteCard({
+    super.key,
+    required this.note,
+    required this.onTap,
+    required this.onDone,
+    required this.onPin,
+    required this.onDelete,
+  });
+
+  final Note note;
+  final VoidCallback onTap;
+  final ValueChanged<bool?> onDone;
+  final VoidCallback onPin;
+  final VoidCallback onDelete;
+
+  String get time {
+    final value = note.updatedAt;
+    final minute = value.minute.toString().padLeft(2, '0');
+    return '${value.day}/${value.month}/${value.year}, ${value.hour}:$minute';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = courseColor(note.course);
+
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        children: [
+          ListTile(
+            contentPadding: const EdgeInsets.only(left: 10, right: 4),
+            onTap: onTap,
+            leading: Checkbox(
+              value: note.isDone,
+              semanticLabel: 'Done',
+              onChanged: onDone,
+            ),
+            title: Text(
+              note.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                decoration: note.isDone ? TextDecoration.lineThrough : null,
+              ),
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (note.course.isNotEmpty)
+                  Text(
+                    note.course,
+                    style: TextStyle(color: color, fontWeight: FontWeight.w600),
+                  ),
+                if (note.body.isNotEmpty)
+                  Text(note.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text(time),
+              ],
+            ),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: note.isPinned ? 'Unpin note' : 'Pin note',
+                  icon: Icon(
+                    note.isPinned ? Icons.push_pin : Icons.push_pin_outlined,
+                  ),
+                  onPressed: onPin,
+                ),
+                IconButton(
+                  tooltip: 'Delete note',
+                  icon: const Icon(Icons.delete_outline),
+                  color: Theme.of(context).colorScheme.error,
+                  onPressed: onDelete,
+                ),
+              ],
+            ),
+          ),
+          if (note.course.isNotEmpty)
+            Positioned(
+              left: 0,
+              top: 0,
+              bottom: 0,
+              width: 6,
+              child: ColoredBox(color: color),
+            ),
+        ],
+      ),
+    );
+  }
+}

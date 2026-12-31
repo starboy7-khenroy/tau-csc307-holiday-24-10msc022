@@ -70,7 +70,11 @@ class _HomeScreenState extends State<HomeScreen> {
         .where(
           (note) =>
               note.title.toLowerCase().contains(query) ||
-              note.body.toLowerCase().contains(query),
+              note.body.toLowerCase().contains(query) ||
+              note.course
+                  .toLowerCase()
+                  .replaceAll(' ', '')
+                  .contains(query.replaceAll(' ', '')),
         )
         .toList();
     list.sort((a, b) {

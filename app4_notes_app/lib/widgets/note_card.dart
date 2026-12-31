@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/courses.dart';
+import '../logic/due.dart';
 import '../models/note.dart';
 
 class NoteCard extends StatelessWidget {
@@ -19,15 +20,19 @@ class NoteCard extends StatelessWidget {
   final VoidCallback onPin;
   final VoidCallback onDelete;
 
-  String get time {
+  String get edited {
     final value = note.updatedAt;
     final minute = value.minute.toString().padLeft(2, '0');
-    return '${value.day}/${value.month}/${value.year}, ${value.hour}:$minute';
+    return 'Edited ${value.day}/${value.month}/${value.year}, '
+        '${value.hour}:$minute';
   }
 
   @override
   Widget build(BuildContext context) {
     final color = courseColor(note.course);
+    final due = note.due;
+    final label = due == null ? null : dueLabel(due, isDone: note.isDone);
+    final isLate = label != null && label.startsWith('Overdue');
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -59,7 +64,17 @@ class NoteCard extends StatelessWidget {
                   ),
                 if (note.body.isNotEmpty)
                   Text(note.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-                Text(time),
+                if (label != null)
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: isLate
+                          ? Theme.of(context).colorScheme.error
+                          : Theme.of(context).colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                Text(edited),
               ],
             ),
             trailing: Row(

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../logic/money.dart';
+import '../logic/storage.dart';
 import '../models/transaction.dart';
 import '../theme/app_theme.dart';
 import '../widgets/balance_summary.dart';
@@ -16,6 +17,48 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final List<Transaction> transactions = [];
   String filter = 'All';
+  bool isLoading = true;
+  bool canSave = true;
+
+  @override
+  void initState() {
+    super.initState();
+    load();
+  }
+
+  Future<void> load() async {
+    try {
+      final saved = await loadTransactions();
+      if (!mounted) return;
+      setState(() {
+        transactions.addAll(saved);
+        transactions.sort((a, b) => b.date.compareTo(a.date));
+        isLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      // Do not save over data that could not be read.
+      setState(() {
+        canSave = false;
+        isLoading = false;
+      });
+      showMessage('Could not load your saved records.');
+    }
+  }
+
+  Future<void> save() async {
+    if (!canSave) return;
+    try {
+      final ok = await saveTransactions(List.of(transactions));
+      if (!ok && mounted) showMessage('Could not save. Try again.');
+    } catch (_) {
+      if (mounted) showMessage('Could not save. Try again.');
+    }
+  }
+
+  void showMessage(String text) {
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
 
   double total({required bool isExpense}) {
     return transactions
@@ -45,11 +88,13 @@ class _HomeScreenState extends State<HomeScreen> {
       transactions.add(result);
       transactions.sort((a, b) => b.date.compareTo(a.date));
     });
+    save();
   }
 
   void delete(Transaction item) {
     final index = transactions.indexOf(item);
     setState(() => transactions.removeAt(index));
+    save();
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -58,9 +103,12 @@ class _HomeScreenState extends State<HomeScreen> {
           persist: false,
           action: SnackBarAction(
             label: 'Undo',
-            onPressed: () => setState(() {
-              transactions.insert(index.clamp(0, transactions.length), item);
-            }),
+            onPressed: () {
+              setState(() {
+                transactions.insert(index.clamp(0, transactions.length), item);
+              });
+              save();
+            },
           ),
         ),
       );
@@ -124,45 +172,47 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Campus Wallet')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 500),
-          child: ListView.builder(
-            padding: const EdgeInsets.all(16),
-            // Row 0 is the summary and filter. The rest are records.
-            itemCount: list.isEmpty ? 2 : list.length + 1,
-            itemBuilder: (context, index) {
-              if (index == 0) {
-                return Column(
-                  children: [
-                    BalanceSummary(
-                      income: total(isExpense: false),
-                      expenses: total(isExpense: true),
-                    ),
-                    const SizedBox(height: 16),
-                    filterPicker(),
-                    const SizedBox(height: 16),
-                  ],
-                );
-              }
-              if (list.isEmpty) {
-                return Text(
-                  transactions.isEmpty
-                      ? 'No transactions yet. Tap Add Transaction.'
-                      : 'Nothing matches this filter.',
-                  textAlign: TextAlign.center,
-                );
-              }
-              return row(list[index - 1]);
-            },
-          ),
-        ),
-      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 500),
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  // Row 0 is the summary and filter. The rest are records.
+                  itemCount: list.isEmpty ? 2 : list.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == 0) {
+                      return Column(
+                        children: [
+                          BalanceSummary(
+                            income: total(isExpense: false),
+                            expenses: total(isExpense: true),
+                          ),
+                          const SizedBox(height: 16),
+                          filterPicker(),
+                          const SizedBox(height: 16),
+                        ],
+                      );
+                    }
+                    if (list.isEmpty) {
+                      return Text(
+                        transactions.isEmpty
+                            ? 'No transactions yet. Tap Add Transaction.'
+                            : 'Nothing matches this filter.',
+                        textAlign: TextAlign.center,
+                      );
+                    }
+                    return row(list[index - 1]);
+                  },
+                ),
+              ),
+            ),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: FilledButton(
-            onPressed: openAddScreen,
+            onPressed: isLoading ? null : openAddScreen,
             child: const Text('Add Transaction'),
           ),
         ),

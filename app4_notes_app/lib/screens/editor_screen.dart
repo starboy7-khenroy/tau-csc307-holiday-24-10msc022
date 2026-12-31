@@ -19,12 +19,14 @@ class _EditorScreenState extends State<EditorScreen> {
   late final courseInput = TextEditingController(text: widget.note?.course);
   late final bodyInput = TextEditingController(text: widget.note?.body);
   late DateTime? due = widget.note?.due;
+  late bool hasTime = widget.note?.hasTime ?? false;
 
   bool get hasChanges =>
       titleInput.text != (widget.note?.title ?? '') ||
       courseInput.text != (widget.note?.course ?? '') ||
       bodyInput.text != (widget.note?.body ?? '') ||
-      due != widget.note?.due;
+      due != widget.note?.due ||
+      hasTime != (widget.note?.hasTime ?? false);
 
   @override
   void dispose() {
@@ -34,8 +36,7 @@ class _EditorScreenState extends State<EditorScreen> {
     super.dispose();
   }
 
-  Future<void> pickDeadline() async {
-    final start = due ?? DateTime(2027, 1, 1, 23, 59);
+  Future<void> pickDate() async {
     final day = await showDatePicker(
       context: context,
       initialDate: due ?? DateTime.now(),
@@ -43,14 +44,36 @@ class _EditorScreenState extends State<EditorScreen> {
       lastDate: DateTime(2035),
     );
     if (day == null || !mounted) return;
+    setState(() {
+      due = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        due?.hour ?? 0,
+        due?.minute ?? 0,
+      );
+    });
+  }
+
+  Future<void> pickTime() async {
+    final date = due!;
     final time = await showTimePicker(
       context: context,
-      initialTime: TimeOfDay.fromDateTime(start),
+      initialTime: hasTime
+          ? TimeOfDay.fromDateTime(date)
+          : const TimeOfDay(hour: 23, minute: 59),
     );
-    if (!mounted) return;
-    final chosen = time ?? TimeOfDay.fromDateTime(start);
+    if (time == null || !mounted) return;
     setState(() {
-      due = DateTime(day.year, day.month, day.day, chosen.hour, chosen.minute);
+      due = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+      hasTime = true;
+    });
+  }
+
+  void removeTime() {
+    setState(() {
+      due = DateTime(due!.year, due!.month, due!.day);
+      hasTime = false;
     });
   }
 
@@ -66,6 +89,7 @@ class _EditorScreenState extends State<EditorScreen> {
         updatedAt: DateTime.now(),
         course: courseInput.text.trim().toUpperCase(),
         due: due,
+        hasTime: hasTime,
         isDone: widget.note?.isDone ?? false,
         isPinned: widget.note?.isPinned ?? false,
       ),
@@ -91,6 +115,32 @@ class _EditorScreenState extends State<EditorScreen> {
       ),
     );
     if (leave == true && mounted) Navigator.pop(context);
+  }
+
+  Widget deadlineButton(IconData icon, String text, VoidCallback onPressed) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          foregroundColor: Theme.of(context).colorScheme.onSurface,
+        ),
+        icon: Icon(icon),
+        label: Text(text),
+      ),
+    );
+  }
+
+  Widget removeButton(String text, VoidCallback onPressed) {
+    return TextButton(
+      onPressed: onPressed,
+      style: TextButton.styleFrom(
+        minimumSize: const Size.fromHeight(48),
+        foregroundColor: Theme.of(context).colorScheme.onSurface,
+      ),
+      child: Text(text),
+    );
   }
 
   @override
@@ -150,32 +200,30 @@ class _EditorScreenState extends State<EditorScreen> {
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 16),
-                    OutlinedButton.icon(
-                      onPressed: pickDeadline,
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(48),
-                        foregroundColor: Theme.of(context)
-                            .colorScheme
-                            .onSurface,
-                      ),
-                      icon: const Icon(Icons.event_outlined),
-                      label: Text(
-                        date == null
-                            ? 'Add Deadline'
-                            : 'Deadline: ${date.day}/${date.month}/${date.year}, ${clock(date)}',
-                      ),
+                    deadlineButton(
+                      Icons.event_outlined,
+                      date == null
+                          ? 'Add Deadline'
+                          : 'Date: ${date.day}/${date.month}/${date.year}',
+                      pickDate,
                     ),
-                    if (date != null)
-                      TextButton(
-                        onPressed: () => setState(() => due = null),
-                        style: TextButton.styleFrom(
-                          minimumSize: const Size.fromHeight(48),
-                          foregroundColor: Theme.of(context)
-                              .colorScheme
-                              .onSurface,
-                        ),
-                        child: const Text('Remove Deadline'),
+                    if (date != null) ...[
+                      deadlineButton(
+                        Icons.schedule,
+                        hasTime
+                            ? 'Time: ${clock(date)}'
+                            : 'Add Time (optional)',
+                        pickTime,
                       ),
+                      if (hasTime) removeButton('Remove Time', removeTime),
+                      removeButton(
+                        'Remove Deadline',
+                        () => setState(() {
+                          due = null;
+                          hasTime = false;
+                        }),
+                      ),
+                    ],
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: save,

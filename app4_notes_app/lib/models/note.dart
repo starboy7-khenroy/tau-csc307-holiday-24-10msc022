@@ -5,6 +5,7 @@ class Note {
     required this.updatedAt,
     this.course = '',
     this.due,
+    this.hasTime = false,
     this.isDone = false,
     this.isPinned = false,
   });
@@ -14,6 +15,7 @@ class Note {
   final DateTime updatedAt;
   final String course;
   final DateTime? due;
+  final bool hasTime;
   final bool isDone;
   final bool isPinned;
 
@@ -24,6 +26,7 @@ class Note {
     updatedAt: updatedAt,
     course: course,
     due: due,
+    hasTime: hasTime,
     isDone: isDone ?? this.isDone,
     isPinned: isPinned ?? this.isPinned,
   );
@@ -34,6 +37,7 @@ class Note {
     'updatedAt': updatedAt.toIso8601String(),
     'course': course,
     'due': due?.toIso8601String(),
+    'hasTime': hasTime,
     'isDone': isDone,
     'isPinned': isPinned,
   };
@@ -44,6 +48,7 @@ class Note {
     updatedAt: DateTime.parse(json['updatedAt'] as String),
     course: json['course'] as String,
     due: json['due'] == null ? null : DateTime.parse(json['due'] as String),
+    hasTime: json['hasTime'] as bool? ?? false,
     isDone: json['isDone'] as bool,
     isPinned: json['isPinned'] as bool,
   );

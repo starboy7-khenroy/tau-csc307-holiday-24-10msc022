@@ -31,7 +31,9 @@ class NoteCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = courseColor(note.course);
     final due = note.due;
-    final label = due == null ? null : dueLabel(due, isDone: note.isDone);
+    final label = due == null
+        ? null
+        : dueLabel(due, isDone: note.isDone, hasTime: note.hasTime);
     final isLate = label != null && label.startsWith('Overdue');
 
     return Card(

@@ -74,6 +74,10 @@ class _HomeScreenState extends State<HomeScreen> {
               note.course
                   .toLowerCase()
                   .replaceAll(' ', '')
+                  .contains(query.replaceAll(' ', '')) ||
+              note.course
+                  .toLowerCase()
+                  .replaceAll(' ', '')
                   .contains(query.replaceAll(' ', '')),
         )
         .toList();
